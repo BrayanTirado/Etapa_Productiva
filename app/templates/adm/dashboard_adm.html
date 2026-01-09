@@ -51,7 +51,7 @@
             {{ message }}
           </p>
           <form method="get" action="">
-            <button type="submit" 
+            <button type="submit"
               class="px-4 py-2 bg-sena-primary text-white rounded-lg hover:bg-sena-dark transition">
               Aceptar
             </button>
@@ -62,72 +62,29 @@
   {% endif %}
 {% endwith %}
 
-        <!-- Formulario para generar token -->
+        <!-- Gestión de Administradores de Sede -->
         <section class="card-sena p-4 sm:p-6">
-            <h2 class="text-xl font-semibold mb-4 text-sena-dark">Generar Token para Coordinador</h2>
-            <form method="POST" action="{{ url_for('adm_bp.generar_token') }}" class="form-sena">
-                <div class="form-group">
-                    <label for="dias" class="form-label">Días de validez:</label>
-                    <input type="number" name="dias" id="dias" value="1" min="1" class="form-input">
-                </div>
-                <div class="form-group">
-                    <button type="submit" class="w-full btn-sena-primary">
-                        Generar Token
-                    </button>
-                </div>
-            </form>
+            <h2 class="text-xl font-semibold mb-6 text-sena-dark flex items-center gap-2">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-sena-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+                Gestión de Administradores de Sede
+            </h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <a href="{{ url_for('adm_bp.crear_adm_sede') }}" class="flex items-center gap-3 p-4 bg-sena-primary text-white rounded-lg hover:bg-sena-dark transition-colors shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    <span class="font-medium">Crear Administrador de Sede</span>
+                </a>
+                <a href="{{ url_for('adm_bp.gestionar_adm_sede') }}" class="flex items-center gap-3 p-4 bg-sena-secondary text-white rounded-lg hover:bg-sena-dark transition-colors shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span class="font-medium">Gestionar Administradores</span>
+                </a>
+            </div>
         </section>
-
-        <!-- Lista de tokens generados -->
-        <section class="card-sena p-4 sm:p-6">
-  <h2 class="text-xl font-semibold mb-4 text-sena-dark">Tokens generados</h2>
-  {% if tokens %}
-    <ul class="divide-y divide-gray-200">
-      {% for token in tokens %}
-        <li class="py-3 flex justify-between items-center">
-          <!-- Info del token -->
-          <div class="flex items-center">
-            <svg xmlns="http://www.w3.org/2000/svg" 
-                 class="h-5 w-5 mr-2 {% if not token.usado %}text-sena-primary{% else %}text-red-600{% endif %}" 
-                 fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-                    d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-            </svg>
-            <span class="font-medium">{{ token.token }}</span>
-          </div>
-
-          <!-- Estado + fecha + botón eliminar -->
-          <div class="flex items-center space-x-4">
-            <span class="text-gray-600 text-sm">
-              <span class="{% if not token.usado %}text-green-600 font-semibold{% else %}text-red-600{% endif %}">
-                {{ 'Activo' if not token.usado else 'Usado' }}
-              </span> -
-              Expira: {{ token.fecha_expiracion.strftime('%Y-%m-%d') if token.fecha_expiracion else 'Sin fecha' }}
-            </span>
-
-            <!-- Botón eliminar -->
-            <form method="POST" action="{{ url_for('adm_bp.eliminar_token', token_id=token.id_token) }}">
-              <button type="submit" 
-                      class="px-3 py-1 bg-red-600 text-white text-sm rounded-lg hover:bg-red-700 transition">
-                Eliminar
-              </button>
-            </form>
-          </div>
-        </li>
-      {% endfor %}
-    </ul>
-  {% else %}
-    <div class="flex flex-col items-center justify-center py-6 text-gray-500">
-      <svg xmlns="http://www.w3.org/2000/svg" 
-           class="h-12 w-12 text-gray-400 mb-2" 
-           fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" 
-              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-      </svg>
-      <p class="text-center">No hay tokens generados aún.</p>
-    </div>
-  {% endif %}
-</section>
 
         <!-- Formulario para enviar mensaje -->
 <section class="card-sena p-4 sm:p-6 md:col-span-2">
@@ -140,28 +97,18 @@
     </div>
 
     <!-- Formulario -->
-<form id="form-mensaje" method="POST" action="{{ url_for('adm_bp.enviar_mensaje') }}" class="form-sena">
+<form id="form-mensaje" method="POST" action="{{ url_for('adm_bp.enviar_mensaje') }}" enctype="multipart/form-data" class="form-sena">
     <!-- Selección de rol -->
     <div class="form-group">
         <label for="rol_destinatario" class="form-label">Selecciona el rol:</label>
         <select name="rol_destinatario" id="rol_destinatario" class="form-select" onchange="mostrarDestinatarios()">
             <option value="">-- Selecciona un rol --</option>
-            <option value="Coordinador">Coordinador</option>
             <option value="Instructor">Instructor</option>
             <option value="Aprendiz">Aprendiz</option>
+            <option value="AdministradorSede">Administrador de Sede</option>
         </select>
     </div>
 
-    <!-- Coordinadores -->
-<div id="select-coordinador" class="form-group hidden">
-    <label class="form-label">Selecciona un coordinador (opcional):</label>
-    <select name="destinatario_id" class="form-select" disabled>
-        <option value="">-- Todos los coordinadores --</option>
-        {% for c in coordinadores %}
-            <option value="{{ c.id_coordinador }}">{{ c.nombre }} {{ c.apellido }}</option>
-        {% endfor %}
-    </select>
-</div>  
 
 <!-- Instructores -->
 <div id="select-instructor" class="form-group hidden">
@@ -185,6 +132,17 @@
     </select>
 </div>
 
+<!-- Administradores de Sede -->
+<div id="select-admin-sede" class="form-group hidden">
+    <label class="form-label">Selecciona un administrador de sede (opcional):</label>
+    <select name="destinatario_id" class="form-select" disabled>
+        <option value="">-- Todos los administradores de sede --</option>
+        {% for adm in adm_sedes %}
+            <option value="{{ adm.id_admin_sede }}">{{ adm.nombre }} {{ adm.apellido }}</option>
+        {% endfor %}
+    </select>
+</div>
+
     <!-- Motivo -->
     <div class="form-group">
         <label for="motivo" class="form-label">Motivo:</label>
@@ -196,27 +154,29 @@
         <label for="mensaje" class="form-label">Mensaje:</label>
         <textarea name="mensaje" id="mensaje" rows="4" class="form-textarea" placeholder="Escribe tu mensaje aquí"></textarea>
     </div>
+
+    <!-- Adjuntar archivo -->
+    <div class="form-group">
+        <label for="archivo" class="form-label">Adjuntar archivo (opcional):</label>
+        <input type="file" name="archivo" id="archivo" class="form-input" accept=".pdf,.doc,.docx,.jpg,.png,.txt">
+    </div>
 </form>
 
 <script>
 function mostrarDestinatarios() {
     // Ocultar y deshabilitar todos
-    document.getElementById('select-coordinador').classList.add('hidden');
-    document.querySelector('#select-coordinador select').disabled = true;
-
     document.getElementById('select-instructor').classList.add('hidden');
     document.querySelector('#select-instructor select').disabled = true;
 
     document.getElementById('select-aprendiz').classList.add('hidden');
     document.querySelector('#select-aprendiz select').disabled = true;
 
+    document.getElementById('select-admin-sede').classList.add('hidden');
+    document.querySelector('#select-admin-sede select').disabled = true;
+
     // Mostrar y habilitar el correspondiente
     const rol = document.getElementById('rol_destinatario').value;
 
-    if (rol === "Coordinador") {
-        document.getElementById('select-coordinador').classList.remove('hidden');
-        document.querySelector('#select-coordinador select').disabled = false;
-    }
     if (rol === "Instructor") {
         document.getElementById('select-instructor').classList.remove('hidden');
         document.querySelector('#select-instructor select').disabled = false;
@@ -224,6 +184,10 @@ function mostrarDestinatarios() {
     if (rol === "Aprendiz") {
         document.getElementById('select-aprendiz').classList.remove('hidden');
         document.querySelector('#select-aprendiz select').disabled = false;
+    }
+    if (rol === "AdministradorSede") {
+        document.getElementById('select-admin-sede').classList.remove('hidden');
+        document.querySelector('#select-admin-sede select').disabled = false;
     }
 }
 </script>

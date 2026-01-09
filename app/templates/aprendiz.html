@@ -37,8 +37,8 @@
                 </div>
 
                 <div>
-                    <label for="email" class="font-semibold text-gray-700">EMAIL</label>
-                    <input type="email" name="email" id="email" required class="w-full rounded-lg border p-2">
+                    <label for="correo" class="font-semibold text-gray-700">CORREO</label>
+                    <input type="email" name="correo" id="correo" required class="w-full rounded-lg border p-2">
                 </div>
 
                 <div>
@@ -46,27 +46,22 @@
                     <input type="tel" name="celular" id="celular" required pattern="[0-9]{10}" title="Debe contener 10 dígitos" class="w-full rounded-lg border p-2">
                 </div>
 
-                <div class="md:col-span-2">
-                    <label for="sede_id" class="font-semibold text-gray-700">SEDE</label>
-                    <select name="sede_id" id="sede_id" required oninput="filtrarOpciones(this)"
-                            class="w-full px-5 py-3 border border-gray-300 rounded-xl text-lg focus:ring-2 focus:ring-blue-500 shadow-sm">
-                        <option value="">Selecciona una sede o escribe para buscar</option>
-                        {% for option_value, option_text in [
-                            ('CGAO', 'CGAO - CENTRO DE GESTIÓN AGROEMPRESARIAL DEL ORIENTE'),
-                            ('CCS', 'CCS - CENTRO DE COMERCIO Y SERVICIOS'),
-                            ('CDM', 'CDM - CENTRO DE DISEÑO Y METROLOGÍA'),
-                            ('CGAF', 'CGAF - CENTRO DE GESTIÓN ADMINISTRATIVA Y FINANCIERA'),
-                            ('CGPI', 'CGPI - CENTRO DE GESTIÓN DE LA PRODUCCIÓN INDUSTRIAL'),
-                            ('CTIC', 'CTIC - CENTRO DE TECNOLOGÍA DE LA INFORMACIÓN Y COMUNICACIONES'),
-                            ('CBA', 'CBA - CENTRO DE BIOTECNOLOGÍA AGROPECUARIA'),
-                            ('CEM', 'CEM - CENTRO DE ENERGÍA Y MINAS'),
-                            ('CSF', 'CSF - CENTRO DE SERVICIOS FINANCIEROS'),
-                            ('CFGR', 'CFGR - CENTRO DE FORMACIÓN EN GESTIÓN DEL RIESGO')
-                        ] %}
-                        <option value="{{ option_text }}">
-                            {{ option_text }}
-                        </option>
-                        {% endfor %}
+                <div>
+                    <label for="ficha" class="font-semibold text-gray-700">NÚMERO DE FICHA</label>
+                    <input type="text" name="ficha" id="ficha" required pattern="[0-9]+" title="Solo números" class="w-full rounded-lg border p-2">
+                </div>
+
+                <div>
+                    <label for="confirmar_ficha" class="font-semibold text-gray-700">CONFIRMAR NÚMERO DE FICHA</label>
+                    <input type="text" name="confirmar_ficha" id="confirmar_ficha" required pattern="[0-9]+" title="Solo números" class="w-full rounded-lg border p-2">
+                </div>
+
+                <div>
+                    <label for="jornada" class="font-semibold text-gray-700">JORNADA</label>
+                    <select name="jornada" id="jornada" required class="w-full rounded-lg border p-2">
+                        <option value="Mañana">Mañana</option>
+                        <option value="Tarde">Tarde</option>
+                        <option value="Noche">Noche</option>
                     </select>
                 </div>
             </div>
@@ -79,7 +74,7 @@
             </div>
 
             <button type="submit" class="w-full btn-sena-primary py-3 mt-6">
-                Registrar
+                Registrar Aprendiz
             </button>
         </form>
 
@@ -111,17 +106,4 @@
   {% endfor %}
 {% endwith %}
 
-    <script>
-    function filtrarOpciones(select) {
-        const input = select.value.toLowerCase();
-        for (let i = 0; i < select.options.length; i++) {
-            const txt = select.options[i].text.toLowerCase();
-            if (txt.includes(input) || select.options[i].value === "") {
-                select.options[i].style.display = "";
-            } else {
-                select.options[i].style.display = "none";
-            }
-        }
-    }
-    </script>
 {% endblock %}

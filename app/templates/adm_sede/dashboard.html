@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+
+{% block title %}SENA - Dashboard Administrador de Sede{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-2 sm:px-4 py-4 sm:py-6">
+
+    <!-- Header -->
+<header class="mb-8 relative flex justify-center items-center">
+  <!-- Título centrado -->
+  <h1 class="text-2xl sm:text-3xl font-bold text-sena-primary text-center">
+    Bienvenido {{ current_user.nombre }} {{ current_user.apellido }}
+  </h1>
+
+  <!-- Botones a la derecha -->
+  <div class="absolute right-0 flex items-center gap-4">
+    <!-- Ver Perfil -->
+    <a href="{{ url_for('adm_sede_bp.editar_perfil') }}" class="btn-sena-secondary">
+      Ver Perfil
+    </a>
+
+    <!-- Campana -->
+    <a href="{{ url_for('adm_sede_bp.notificaciones') }}" class="relative text-2xl">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-sena-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14V11a6 6 0 00-5-5.917V4a1 1 0 10-2 0v1.083A6 6 0 006 11v3c0 .386-.146.735-.405 1.005L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+      </svg>
+      {% if notificaciones_no_leidas > 0 %}
+        <span class="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full px-2">
+          {{ notificaciones_no_leidas }}
+        </span>
+      {% endif %}
+    </a>
+
+    <!-- Botón Cerrar sesión -->
+    <a href="{{ url_for('adm_sede_bp.logout') }}" class="btn-sena-danger">
+      Cerrar sesión
+    </a>
+  </div>
+</header>
+
+    <main class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <!-- Modal overlay -->
+      <div class="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50">
+        <!-- Modal box -->
+        <div class="bg-white rounded-lg shadow-lg p-4 sm:p-6 w-full max-w-md text-center">
+          <p class="text-lg font-semibold text-gray-800 mb-4">
+            {{ message }}
+          </p>
+          <form method="get" action="">
+            <button type="submit"
+              class="px-4 py-2 bg-sena-primary text-white rounded-lg hover:bg-sena-dark transition">
+              Aceptar
+            </button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+
+        <!-- Gestión de Instructores -->
+        <section class="card-sena p-4 sm:p-6">
+            <h2 class="text-xl font-semibold mb-4 text-sena-dark">Gestión de Instructores</h2>
+            <p class="text-gray-600 mb-4">Administra los instructores de tu sede</p>
+            <a href="{{ url_for('adm_sede_bp.gestionar_instructores') }}" class="btn-sena-primary">Ir a Gestión de Instructores</a>
+        </section>
+
+        <!-- Gestión de Programas -->
+        <section class="card-sena p-4 sm:p-6">
+            <h2 class="text-xl font-semibold mb-4 text-sena-dark">Gestión de Programas</h2>
+            <p class="text-gray-600 mb-4">Administra los programas asociados a fichas</p>
+            <a href="{{ url_for('adm_sede_bp.gestionar_programas') }}" class="btn-sena-primary">Ir a Gestión de Programas</a>
+        </section>
+
+        <!-- Gestión de Aprendices -->
+        <section class="card-sena p-4 sm:p-6 md:col-span-2">
+            <h2 class="text-xl font-semibold mb-4 text-sena-dark">Gestión de Aprendices</h2>
+            <p class="text-gray-600 mb-4">Administra los aprendices de tu sede</p>
+            <a href="{{ url_for('adm_sede_bp.gestionar_aprendices') }}" class="btn-sena-primary">Ir a Gestión de Aprendices</a>
+        </section>
+
+        <!-- Formulario para enviar mensaje -->
+<section class="card-sena p-4 sm:p-6 md:col-span-2">
+    <!-- Encabezado con título y botón alineados -->
+    <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-semibold text-sena-dark">Enviar Mensaje</h2>
+        <button type="submit" form="form-mensaje" class="btn-sena-primary">
+            Enviar Mensaje
+        </button>
+    </div>
+
+    <!-- Formulario -->
+<form id="form-mensaje" method="POST" action="{{ url_for('adm_sede_bp.enviar_mensaje') }}" enctype="multipart/form-data" class="form-sena">
+    <!-- Selección de rol -->
+    <div class="form-group">
+        <label for="rol_destinatario" class="form-label">Selecciona el rol:</label>
+        <select name="rol_destinatario" id="rol_destinatario" class="form-select" onchange="mostrarDestinatarios()">
+            <option value="">-- Selecciona un rol --</option>
+            <option value="Instructor">Instructor</option>
+            <option value="Aprendiz">Aprendiz</option>
+            <option value="Administrador">Administrador</option>
+        </select>
+    </div>
+
+<!-- Instructores -->
+<div id="select-instructor" class="form-group hidden">
+    <label class="form-label">Selecciona un instructor (opcional):</label>
+    <select name="destinatario_id" class="form-select" disabled>
+        <option value="">-- Todos los instructores --</option>
+        {% for i in instructores %}
+            <option value="{{ i.id_instructor }}">{{ i.nombre_instructor }} {{ i.apellido_instructor }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<!-- Aprendices -->
+<div id="select-aprendiz" class="form-group hidden">
+    <label class="form-label">Selecciona un aprendiz (opcional):</label>
+    <select name="destinatario_id" class="form-select" disabled>
+        <option value="">-- Todos los aprendices --</option>
+        {% for a in aprendices %}
+            <option value="{{ a.id_aprendiz }}">{{ a.nombre }} {{ a.apellido }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+<!-- Administradores -->
+<div id="select-admin" class="form-group hidden">
+    <label class="form-label">Selecciona un administrador (opcional):</label>
+    <select name="destinatario_id" class="form-select" disabled>
+        <option value="">-- Todos los administradores --</option>
+        {% for adm in administradores %}
+            <option value="{{ adm.id_admin }}">{{ adm.nombre }} {{ adm.apellido }}</option>
+        {% endfor %}
+    </select>
+</div>
+
+    <!-- Motivo -->
+    <div class="form-group">
+        <label for="motivo" class="form-label">Motivo:</label>
+        <input type="text" name="motivo" id="motivo" class="form-input" placeholder="Motivo del mensaje">
+    </div>
+
+    <!-- Mensaje -->
+    <div class="form-group">
+        <label for="mensaje" class="form-label">Mensaje:</label>
+        <textarea name="mensaje" id="mensaje" rows="4" class="form-textarea" placeholder="Escribe tu mensaje aquí"></textarea>
+    </div>
+
+    <!-- Archivo adjunto -->
+    <div class="form-group">
+        <label for="archivo" class="form-label">Adjuntar archivo (opcional):</label>
+        <input type="file" name="archivo" id="archivo" class="form-input">
+    </div>
+</form>
+
+<script>
+function mostrarDestinatarios() {
+    // Ocultar y deshabilitar todos
+    document.getElementById('select-instructor').classList.add('hidden');
+    document.querySelector('#select-instructor select').disabled = true;
+
+    document.getElementById('select-aprendiz').classList.add('hidden');
+    document.querySelector('#select-aprendiz select').disabled = true;
+
+    document.getElementById('select-admin').classList.add('hidden');
+    document.querySelector('#select-admin select').disabled = true;
+
+    // Mostrar y habilitar el correspondiente
+    const rol = document.getElementById('rol_destinatario').value;
+
+    if (rol === "Instructor") {
+        document.getElementById('select-instructor').classList.remove('hidden');
+        document.querySelector('#select-instructor select').disabled = false;
+    }
+    if (rol === "Aprendiz") {
+        document.getElementById('select-aprendiz').classList.remove('hidden');
+        document.querySelector('#select-aprendiz select').disabled = false;
+    }
+    if (rol === "Administrador") {
+        document.getElementById('select-admin').classList.remove('hidden');
+        document.querySelector('#select-admin select').disabled = false;
+    }
+}
+
+</script>
+</section>
+    </main>
+
+    <!-- Footer SENA -->
+    <footer class="mt-auto bg-sena-dark py-4 sm:py-6">
+        <div class="container mx-auto px-2 sm:px-4">
+            <div class="flex flex-col justify-between items-center">
+                <div class="text-white text-center md:text-right">
+                    <p class=" text-center">© {{ now.year|default(2023) }} SENA - Servicio Nacional de Aprendizaje</p>
+                    <p class=" mt-1 text-center">Sistema de Seguimiento de Etapa Productiva</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+</div>
+{% endblock %}
