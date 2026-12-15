@@ -1,2 +1,10 @@
 __pycache__/
 *.pyc
+
+# Secretos: nunca subir
+.env
+.env.*
+!.env.example
+credentials.json
+token.pickle
+*.pem
